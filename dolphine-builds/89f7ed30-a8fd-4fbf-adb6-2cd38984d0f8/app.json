@@ -1,0 +1,71 @@
+{
+  "expo": {
+    "name": "Routine",
+    "slug": "routine",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#641DFF"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
+    },
+    "owner": "webever_studio",
+    "extra": {
+      "eas": {
+        "projectId": "4f8ba148-32ef-4553-ae37-5fd95523c139"
+      }
+    },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "kotlinVersion": "1.9.25",
+            "usesCleartextTraffic": true
+          },
+          "ios": {
+            "deploymentTarget": "15.1"
+          }
+        }
+      ],
+      "./plugins/withWwwAssets"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.dolphine.8168ddbc",
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSCameraUsageDescription": "This app may access the camera when your web content requests it.",
+        "NSPhotoLibraryUsageDescription": "This app may access photos when your web content requests it.",
+        "NSMicrophoneUsageDescription": "This app may access the microphone when your web content requests it.",
+        "NSLocationWhenInUseUsageDescription": "This app may access location when your web content requests it."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0f172a"
+      },
+      "package": "com.dolphine.8168ddbc",
+      "versionCode": 1,
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "VIBRATE"
+      ]
+    }
+  }
+}
