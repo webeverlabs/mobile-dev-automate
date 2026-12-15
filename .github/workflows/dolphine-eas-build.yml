@@ -34,16 +34,22 @@ jobs:
           node-version: 20
           cache: npm
           cache-dependency-path: ${{ inputs.project_path }}/package-lock.json
-      - uses: expo/expo-github-action@v8
-        with:
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
+      # Install EAS with npm directly. expo-github-action@v8 defaults to
+      # installing EAS through Yarn, which can fail on hosted runners.
+      - name: Verify EAS CLI
+        run: npx --yes eas-cli@latest --version
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       - name: Install dependencies
         working-directory: ${{ inputs.project_path }}
         run: npm ci --no-audit --no-fund
-      - name: Create or link this app's EAS project
+      - name: Verify EAS project link
         working-directory: ${{ inputs.project_path }}
-        run: eas init --force --non-interactive
-      - name: Submit EAS build
+        run: npx --yes eas-cli@latest project:info --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      - name: Submit and wait for EAS build
         working-directory: ${{ inputs.project_path }}
-        run: eas build --platform ${{ inputs.platform }} --profile ${{ inputs.profile }} --non-interactive --no-wait
+        run: npx --yes eas-cli@latest build --platform ${{ inputs.platform }} --profile ${{ inputs.profile }} --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
