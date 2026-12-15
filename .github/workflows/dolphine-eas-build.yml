@@ -1,0 +1,49 @@
+name: Dolphine Automated EAS Build
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Generated source branch
+        required: true
+        type: string
+      project_path:
+        description: Generated project directory
+        required: true
+        type: string
+      platform:
+        description: Build platform
+        required: true
+        default: android
+        type: choice
+        options: [android, ios, all]
+      profile:
+        description: EAS build profile
+        required: true
+        default: preview
+        type: choice
+        options: [development, preview, production]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ${{ inputs.project_path }}/package-lock.json
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Install dependencies
+        working-directory: ${{ inputs.project_path }}
+        run: npm ci --no-audit --no-fund
+      - name: Create or link this app's EAS project
+        working-directory: ${{ inputs.project_path }}
+        run: eas init --force --non-interactive
+      - name: Submit EAS build
+        working-directory: ${{ inputs.project_path }}
+        run: eas build --platform ${{ inputs.platform }} --profile ${{ inputs.profile }} --non-interactive --no-wait
