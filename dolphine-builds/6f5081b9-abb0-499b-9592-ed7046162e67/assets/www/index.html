@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>Pocket AI</title>
+<style>
+:root{--bg:#0f172a;--s1:#162036;--s2:#1e2b47;--line:#27365a;--txt:#f1f5f9;--dim:#94a3b8;--acc:#2dd4bf;--onacc:#04201c;--me:#2563eb}
+@media(prefers-color-scheme:light){:root{--bg:#f8fafc;--s1:#fff;--s2:#eef2f7;--line:#dbe3ee;--txt:#0f172a;--dim:#64748b;--acc:#0d9488;--onacc:#fff;--me:#2563eb}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#splash{position:fixed;inset:0;z-index:50;background:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s}
+#splash img{width:96px;height:96px;border-radius:24px;animation:pop .7s ease}
+#splash b{color:#f1f5f9;font-size:22px;letter-spacing:.5px}#splash small{color:#94a3b8}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+#app{display:flex;flex-direction:column;height:100%;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 10px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--s1);border:1px solid var(--line);border-radius:99px;padding:7px 14px 7px 12px;font-weight:600;font-size:14px}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--dim)}.chip.on i{background:#22c55e}
+.ib{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--dim)}.ib:active{background:var(--s2)}
+#chat{flex:1;overflow-y:auto;padding:8px 16px 16px;display:flex;flex-direction:column;gap:18px;scroll-behavior:smooth}
+#hello{margin:auto 0;text-align:center}
+#hello h1{font-size:26px;margin:0 0 4px}#hello p{color:var(--dim);margin:0 0 22px}
+.sug{display:grid;gap:10px}
+.sug button{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left}
+.sug button:active{background:var(--s2)}.sug span{display:block;color:var(--dim);font-size:13px}
+.row{display:flex;gap:10px;align-items:flex-start}
+.me{justify-content:flex-end}
+.me .t{background:var(--me);color:#fff;border-radius:20px 20px 6px 20px;padding:10px 15px;max-width:85%;white-space:pre-wrap;word-wrap:break-word}
+.av{flex:none;width:30px;height:30px;border-radius:10px;background:var(--acc);color:var(--onacc);display:grid;place-items:center;font-weight:800;font-size:14px;margin-top:2px}
+.bot .t{flex:1;min-width:0;white-space:pre-wrap;word-wrap:break-word}
+.t code{background:var(--s2);padding:1px 6px;border-radius:6px;font-size:14px}
+.t pre{background:var(--s2);padding:12px;border-radius:12px;overflow-x:auto;margin:8px 0;white-space:pre;font-size:13.5px}
+.t pre code{background:none;padding:0}
+.tools{display:flex;gap:4px;color:var(--dim);font-size:12px;align-items:center;margin-top:4px}
+.tools button{display:flex;gap:5px;align-items:center;padding:4px 8px;border-radius:8px}.tools svg{width:15px;height:15px}
+.dots{display:inline-flex;gap:4px;padding:8px 0}.dots i{width:7px;height:7px;border-radius:50%;background:var(--dim);animation:b 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-4px)}}
+#bar{padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+#box{display:flex;align-items:flex-end;gap:6px;background:var(--s1);border:1px solid var(--line);border-radius:26px;padding:6px 6px 6px 16px}
+#box:focus-within{border-color:var(--acc)}
+textarea{flex:1;resize:none;max-height:130px;background:none;border:0;outline:0;color:var(--txt);font:inherit;padding:9px 0}
+#go{width:40px;height:40px;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center;flex:none}
+#go:disabled{opacity:.35}
+#note{text-align:center;color:var(--dim);font-size:11.5px;margin-top:6px;min-height:16px}
+#sheet{position:fixed;inset:0;z-index:30;background:#0008;display:none;align-items:flex-end}
+#sheet.on{display:flex}
+.pane{width:100%;max-height:92%;overflow-y:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));border:1px solid var(--line)}
+.pane h2{margin:0 0 4px;font-size:21px}.pane>p{margin:0 0 14px;color:var(--dim);font-size:14px}
+.mc{display:block;width:100%;text-align:left;background:var(--s1);border:2px solid var(--line);border-radius:18px;padding:13px 14px;margin-bottom:10px;position:relative}
+.mc.sel{border-color:var(--acc)}
+.mc b{font-size:16px}.mc em{font-style:normal;float:right;color:var(--acc);font-weight:700;font-size:14px}
+.mc span{display:block;color:var(--dim);font-size:13.5px;margin-top:2px}
+.mc u{text-decoration:none;font-size:11px;color:var(--onacc);background:var(--acc);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.cta{width:100%;background:var(--acc);color:var(--onacc);font-weight:700;border-radius:16px;padding:15px;margin-top:4px}
+.cta:disabled{opacity:.6}
+.pg{height:10px;background:var(--s2);border-radius:9px;overflow:hidden;margin:6px 0 8px}.pg i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
+#pt{color:var(--dim);font-size:13.5px;text-align:center}
+.hide{display:none!important}
+</style></head><body>
+<div id="splash"><img src="logo.png" alt=""><b>Pocket AI</b><small>Private. On-device. Yours.</small></div>
+<div id="app">
+ <header>
+  <button class="chip" id="chip"><i></i><span id="cn">Choose model</span></button>
+  <button class="ib" id="new" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button>
+ </header>
+ <div id="chat">
+  <div id="hello">
+   <h1>Hi, I'm Pocket AI 👋</h1><p>Runs on your phone. Your chats never leave it.</p>
+   <div class="sug" id="sug"></div>
+  </div>
+ </div>
+ <div id="bar">
+  <div id="box"><textarea id="in" rows="1" placeholder="Ask anything…"></textarea>
+   <button id="go" aria-label="Send"></button></div>
+  <div id="note"></div>
+ </div>
+</div>
+<div id="sheet"><div class="pane">
+ <h2>Pick your model</h2>
+ <p>Downloads once, then works offline. Use Wi-Fi if you can.</p>
+ <div id="cards"></div>
+ <button class="cta" id="dl"></button>
+ <div id="prog" class="hide"><div class="pg"><i id="fill"></i></div><div id="pt"></div></div>
+ <button class="cta hide" id="cx" style="background:var(--s2);color:var(--txt)">Not now</button>
+</div></div>
+<script type="module">
+import { pipeline, TextStreamer, InterruptableStoppingCriteria, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1";
+const M = [
+ {id:"Xenova/all-MiniLM-L6-v2",n:"Lite",mb:"~24 MB",d:"Instant offline helper: answers from a built-in knowledge pack (writing, pitching, money, coding basics) and does maths. Not open-ended chat.",tag:"Tiny data",lite:1},
+ {id:"HuggingFaceTB/SmolLM2-135M-Instruct",n:"Saver",mb:"~200 MB",d:"Smallest real chat model. Fast, great for quick tasks, simple Q&A and rewriting.",tag:"Low data"},
+ {id:"onnx-community/Qwen2.5-0.5B-Instruct",n:"Balanced",mb:"~450 MB",d:"Much sharper reasoning, maths and code. Best everyday pick.",tag:"Recommended"},
+ {id:"onnx-community/Qwen2.5-1.5B-Instruct",n:"Smart",mb:"~1.2 GB",d:"Smartest. Needs a newer phone with 6GB+ RAM.",tag:""}];
+const SUG=[["✍️","Write a message","Polite WhatsApp reply asking for a delay"],["💡","Explain simply","How does a bank loan work?"],["🧑‍💻","Help with code","Fix: why does my JS promise return undefined?"],["🧠","Think it through","Plan my week with 3 priorities"]];
+const SYS="You are Pocket AI, a sharp, honest assistant running privately on the user's phone. Answer correctly and concisely. Think step by step for maths or logic. If unsure, say so. Never invent facts.";
+const $=i=>document.getElementById(i), chat=$("chat"), inp=$("in"), go=$("go");
+const SEND='<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>', STOP='<svg viewBox="0 0 24 24" style="fill:currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+const CP='<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>';
+let gen=null,cur=localStorage.pa_m||M[0].id,busy=false,hist=[];
+try{hist=JSON.parse(localStorage.pa_h||"[]")}catch{}
+const stop=new InterruptableStoppingCriteria();
+env.backends.onnx.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||2):1;
+const KB=[
+["write a polite whatsapp message asking for a delay or more time","Hi [Name], hope you're well. I need a little more time on [task] and I'd rather tell you now than rush it. Can I get it to you by [day/time]? Thanks for your patience, I appreciate it."],
+["write a follow up message to an investor who has not replied","Hi [Name], following up on my note from [date]. Quick update: [one traction metric]. Happy to send the deck or do a 15-minute call whenever suits you. Thanks!"],
+["how do I write a cold email to an investor","Keep it under 120 words: 1) one-line hook (what you do + who for), 2) one proof point (users, revenue, growth), 3) why this investor (their past deals), 4) a small ask: a 15-minute call. Link the deck, don't attach it."],
+["what should a pitch deck include","10 slides: problem, solution, product demo, market size, business model, traction, competition, go-to-market, team, the ask (amount + what it achieves in 12-18 months)."],
+["how do I validate a startup idea","Talk to 10-20 target users first and ask about their problem, not your idea. Then sell a simple version before building: a landing page, a pre-order or a pilot. If people pay or commit time, you're onto something."],
+["how does a bank loan work","You borrow a sum (the principal) and repay it in instalments plus interest, the lender's fee for risk and waiting. Early instalments are mostly interest, later ones mostly principal. Compare the total repayment, not just the monthly amount, and check for fees."],
+["what is compound interest","Interest earned on your original money and on the interest already added. 100,000 at 10% a year becomes 110,000, then 121,000, then 133,100. The longer you leave it, the faster it grows."],
+["difference between let const and var in javascript","`const`: can't be reassigned. `let`: block-scoped and reassignable. `var`: function-scoped and hoisted, so avoid it. Default to `const`, use `let` only when the value must change."],
+["why does my javascript promise return undefined","Usual causes: (1) a missing `return` inside `.then()` or the async function, (2) forgetting `await`, so you log the Promise itself, (3) reading the value before it resolves. Fix: `const data = await fn();` and make sure `fn` returns something."],
+["what is a REST API","A way for apps to talk over HTTP using URLs and verbs: GET reads, POST creates, PUT/PATCH updates, DELETE removes. Responses are usually JSON. Example: `GET /users/42` returns user 42."],
+["what is JWT json web token","A signed token the server gives you after login. It holds claims (user id, expiry) as header.payload.signature. Send it as `Authorization: Bearer <token>`. The server checks the signature, so it needs no session lookup. Never put secrets in the payload."],
+["explain sql join types inner left right","`INNER JOIN`: only rows that match in both tables. `LEFT JOIN`: all left rows plus matches from the right (NULL if none). `RIGHT JOIN`: the reverse. `FULL JOIN`: everything from both."],
+["how do I undo my last git commit","Keep the changes: `git reset --soft HEAD~1`. Discard them: `git reset --hard HEAD~1`. Already pushed? Use `git revert HEAD` so shared history stays safe."],
+["how to center a div in css","```\n.parent{display:flex;justify-content:center;align-items:center}\n```\nGive the parent a height (e.g. `min-height:100vh`) to centre vertically too."],
+["async await versus promises then","Same thing, different syntax. `await` pauses inside an `async` function until the Promise resolves, so it reads like normal code. Wrap it in `try/catch` for errors. `.then().catch()` chains give the same result."],
+["node express hello world server example","```\nconst express = require('express');\nconst app = express();\napp.get('/', (req, res) => res.send('Hello'));\napp.listen(3000);\n```"],
+["what is docker","Docker packages an app and everything it needs into a container, so it runs the same on your laptop, a server or the cloud. You describe it in a `Dockerfile`, build an image, then run containers from it."],
+["sql query with group by and count example","```\nSELECT status, COUNT(*) AS total\nFROM orders\nWHERE created_at >= '2026-01-01'\nGROUP BY status\nORDER BY total DESC;\n```"],
+["how do I prepare for a job interview","1) Research the company and role. 2) Prepare 5 stories using Situation, Task, Action, Result. 3) Practise answering aloud. 4) Have 3 sharp questions to ask them. 5) For tech roles, rehearse explaining your projects and trade-offs."],
+["plan my week with three priorities","Pick 3 outcomes for the week, not tasks. Give each a focused block early in the week (Mon-Wed). Keep Thursday as buffer and Friday for review. Each evening, write down tomorrow's single most important task."],
+["write a linkedin headline for a software engineer","Senior Full-Stack Engineer | Node.js, React, TypeScript, PostgreSQL | I build fast, reliable products for startups and fintech. Swap in your stack and one result you're proud of."],
+["explain artificial intelligence and machine learning simply like I am 12","AI is software that learns patterns from lots of examples instead of following hand-written rules. Show it thousands of cat photos and it learns what 'cat' looks like. Machine learning is the learning part."],
+["how do I budget my money 50/30/20 rule","Split take-home pay: 50% needs (rent, food, transport), 30% wants, 20% savings and debt repayment. Pay your savings first on payday, automatically if you can."],
+["how do I stay focused pomodoro technique","Work 25 minutes, break 5, repeat. After four rounds take 20 minutes. Keep your phone out of reach, do one task per round, and jot distractions on paper to handle later."],
+["what can you do who are you hello hi hey","I'm Pocket AI, running fully on your phone. In Lite mode I answer common questions on writing messages, pitching, money, study and coding basics, and I do maths. For open-ended chat, download Saver or Balanced from the model chip."],
+["thank you thanks","You're welcome!"]];
+const NOHIT="I don't have that in my Lite knowledge pack. Lite covers common questions on writing, pitching, money, study and coding basics, plus maths. For open-ended chat, switch to Saver (~200 MB) from the model chip above.";
+async function liteInit(cb){
+ const ext=await pipeline("feature-extraction","Xenova/all-MiniLM-L6-v2",{device:"wasm",dtype:"q8",progress_callback:cb});
+ $("pt").textContent="Warming up…";
+ return {lite:1,ext,vecs:(await ext(KB.map(k=>k[0]),{pooling:"mean",normalize:true})).tolist()}}
+async function lite(q){
+ const m=q.replace(/[x×]/gi,"*").replace(/÷/g,"/").replace(/,/g,"").replace(/\^/g,"**");
+ if(/^[\d\s+\-*/().%]+$/.test(m)&&/\d\s*[+\-*/%]+\s*\(?\s*\d/.test(m)){try{const v=Function('"use strict";return ('+m+')')();if(isFinite(v))return q+" = **"+(+v.toFixed(8))+"**"}catch{}}
+ if(q.length<40&&/\b(time|date|today|day)\b/i.test(q)&&/^(what|whats|what's|tell|today)/i.test(q.trim()))return new Date().toLocaleString([],{dateStyle:"full",timeStyle:"short"});
+ const e=(await gen.ext([q],{pooling:"mean",normalize:true})).tolist()[0];
+ let b=-1,s=0;gen.vecs.forEach((v,i)=>{let d=0;for(let j=0;j<v.length;j++)d+=v[j]*e[j];if(d>s){s=d;b=i}});
+ return s>=.5?KB[b][1]:NOHIT}
+if(!self.caches){
+ const db=()=>new Promise((ok,no)=>{const r=indexedDB.open("pa_cache",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+ env.useBrowserCache=false;env.useCustomCache=true;
+ env.customCache={
+  async match(k){try{const d=await db();const v=await new Promise(ok=>{const q=d.transaction("f").objectStore("f").get(String(k));q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()});return v?new Response(v.b,{headers:v.h}):undefined}catch{}},
+  async put(k,resp){try{const b=await resp.arrayBuffer(),h={};resp.headers.forEach((v,n)=>h[n]=v);const d=await db();await new Promise(ok=>{const t=d.transaction("f","readwrite");t.objectStore("f").put({b,h},String(k));t.oncomplete=ok;t.onerror=ok})}catch{}}}}
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const md=t=>esc(t).replace(/```\w*\n?([\s\S]*?)```/g,"<pre><code>$1</code></pre>").replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>");
+const buzz=()=>{try{window.DolphinNative?.vibrate("light")}catch{}};
+go.innerHTML=SEND;
+$("sug").innerHTML=SUG.map((s,i)=>`<button data-i="${i}">${s[0]} ${s[1]}<span>${s[2]}</span></button>`).join("");
+$("sug").onclick=e=>{const b=e.target.closest("button");if(b){inp.value=SUG[b.dataset.i][2];send()}};
+function add(role,text){
+ $("hello")?.remove();
+ const r=document.createElement("div");r.className="row "+(role==="user"?"me":"bot");
+ r.innerHTML=role==="user"?`<div class="t"></div>`:`<div class="av">P</div><div style="flex:1;min-width:0"><div class="t"></div><div class="tools hide"><button data-c>${CP} Copy</button><span></span></div></div>`;
+ const t=r.querySelector(".t");role==="user"?t.textContent=text:t.innerHTML=text?md(text):'<div class="dots"><i></i><i></i><i></i></div>';
+ chat.appendChild(r);chat.scrollTop=chat.scrollHeight;return r}
+chat.onclick=e=>{const b=e.target.closest("[data-c]");if(b){navigator.clipboard?.writeText(b.closest(".row").querySelector(".t").innerText);b.lastChild.textContent=" Copied";setTimeout(()=>b.lastChild.textContent=" Copy",1200)}};
+function render(){chat.innerHTML="";hist.forEach(m=>{const r=add(m.role,m.content);r.querySelector(".tools")?.classList.remove("hide")})}
+const ready=()=>!!gen;
+function status(){const m=M.find(x=>x.id===cur);$("cn").textContent=ready()?m.n+" · on-device":"Choose model";$("chip").classList.toggle("on",ready());
+ $("note").textContent=ready()?"Runs offline on your phone":"Pick a model to start";}
+/* sheet */
+function cards(){$("cards").innerHTML=M.map(m=>`<button class="mc ${m.id===cur?"sel":""}" data-id="${m.id}"><em>${m.mb}</em><b>${m.n}</b>${m.tag?`<u>${m.tag}</u>`:""}<span>${m.d}</span></button>`).join("");
+ const m=M.find(x=>x.id===cur);$("dl").textContent=(ready()&&gen._id===cur)?"Using this model":`Download ${m.n} (${m.mb})`;$("dl").disabled=ready()&&gen._id===cur}
+$("cards").onclick=e=>{const b=e.target.closest(".mc");if(b&&!loading){cur=b.dataset.id;cards()}};
+$("chip").onclick=()=>{cards();$("cx").classList.toggle("hide",!ready());$("sheet").classList.add("on")};
+$("cx").onclick=()=>$("sheet").classList.remove("on");
+let loading=false;
+async function load(auto){
+ loading=true;const files={};$("dl").classList.add("hide");$("prog").classList.remove("hide");$("cx").classList.add("hide");
+ $("pt").textContent=auto?"Loading from your phone…":"Starting download…";$("fill").style.width="0";
+ const cb=p=>{if(p.status==="progress"&&p.total){files[p.file]=[p.loaded,p.total];let l=0,t=0;for(const[a,b]of Object.values(files)){l+=a;t+=b}
+  $("fill").style.width=(l/t*100)+"%";$("pt").textContent=`${(l/1e6).toFixed(0)} of ${(t/1e6).toFixed(0)} MB`}else if(p.status==="ready")$("pt").textContent="Warming up…"};
+ const T=(d,t)=>pipeline("text-generation",cur,{device:d,dtype:t,progress_callback:cb});
+ try{let g;if(M.find(x=>x.id===cur).lite)g=await liteInit(cb);else try{g=navigator.gpu?await T("webgpu","q4f16"):await T("wasm","q4")}catch{g=await T("wasm","q4")}
+  g._id=cur;gen=g;localStorage.pa_m=cur;localStorage.pa_ok=cur;navigator.storage?.persist?.();
+  $("sheet").classList.remove("on");inp.focus()}
+ catch(e){$("pt").textContent="Download failed. Check your connection and try again.";$("cx").classList.toggle("hide",!ready())}
+ loading=false;$("dl").classList.remove("hide");$("prog").classList.add("hide");cards();status()}
+$("dl").onclick=()=>load(false);
+/* chat */
+async function send(){
+ if(busy){stop.interrupt();return}
+ const text=inp.value.trim();if(!text)return;
+ if(!ready()){$("chip").click();return}
+ inp.value="";inp.style.height="auto";hist.push({role:"user",content:text});add("user",text);
+ const r=add("assistant",""),t=r.querySelector(".t");let acc="",n=0,t0=0;
+ busy=true;go.innerHTML=STOP;stop.reset();
+ const st=new TextStreamer(gen.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:x=>{if(!t0)t0=performance.now();n++;acc+=x;t.innerHTML=md(acc);chat.scrollTop=chat.scrollHeight}});
+ try{if(gen.lite){await new Promise(k=>setTimeout(k,250));acc=await lite(text);t.innerHTML=md(acc)}else await gen([{role:"system",content:SYS},...hist.slice(-8)],{max_new_tokens:600,do_sample:true,temperature:.6,top_p:.9,repetition_penalty:1.1,streamer:st,stopping_criteria:stop})}
+ catch(e){acc+="\n\n(Something went wrong. Try again.)";t.innerHTML=md(acc)}
+ if(!acc.trim()){t.textContent="(stopped)"}
+ hist.push({role:"assistant",content:acc.trim()||"(stopped)"});localStorage.pa_h=JSON.stringify(hist.slice(-40));
+ const tools=r.querySelector(".tools");tools.classList.remove("hide");if(n>3)tools.lastElementChild.textContent=(n/((performance.now()-t0)/1000)).toFixed(1)+" tok/s";
+ busy=false;go.innerHTML=SEND;buzz()}
+go.onclick=send;
+inp.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&innerWidth>700){e.preventDefault();send()}};
+inp.oninput=()=>{inp.style.height="auto";inp.style.height=inp.scrollHeight+"px"};
+$("new").onclick=()=>{if(busy)return;hist=[];localStorage.pa_h="[]";location.reload()};
+/* boot */
+if(hist.length)render();
+status();
+setTimeout(()=>{$("splash").style.opacity=0;setTimeout(()=>$("splash").remove(),500);
+ if(localStorage.pa_ok){cur=localStorage.pa_ok;$("sheet").classList.add("on");load(true)}else{cards();$("sheet").classList.add("on")}},1100);
+</script></body></html>
